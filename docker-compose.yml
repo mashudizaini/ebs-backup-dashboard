@@ -1,0 +1,62 @@
+name: ebs-backup-dashboard
+
+services:
+  # ======================================================
+  # BACKEND - FastAPI + Python
+  # ======================================================
+  backend:
+    container_name: ebs-backup-backend
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    ports:
+      - "${BACKEND_PORT:-28200}:28200"
+    environment:
+      - MASTER_KEY=${MASTER_KEY}
+      - DATABASE_URL=${DATABASE_URL:-sqlite:////app/data/ebs_backup.db}
+      - DEBUG=${DEBUG:-true}
+      - CORS_ORIGINS=${CORS_ORIGINS:-http://localhost:28201}
+      - BACKEND_PORT=28200
+      - PYTHONUNBUFFERED=1
+    volumes:
+      # Source code hot-reload
+      - ./backend/app:/app/app:rw
+      # Persistent SQLite db
+      - ./data:/app/data:rw
+      # SSH known_hosts & keys dari host (kalau mau pakai key di host)
+      # Comment kalau Anda mau paste key lewat UI saja
+      - ${HOME}/.ssh:/root/.ssh:ro
+    restart: unless-stopped
+    networks:
+      - ebs-net
+
+  # ======================================================
+  # FRONTEND - React + Vite + Tailwind
+  # ======================================================
+  frontend:
+    container_name: ebs-backup-frontend
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    ports:
+      - "${FRONTEND_PORT:-28201}:28201"
+    environment:
+      - VITE_API_BASE=/api/v1
+      - VITE_PORT=28201
+    volumes:
+      - ./frontend/src:/app/src:rw
+      - ./frontend/index.html:/app/index.html:rw
+      - ./frontend/vite.config.js:/app/vite.config.js:rw
+      - ./frontend/tailwind.config.js:/app/tailwind.config.js:rw
+      - ./frontend/postcss.config.js:/app/postcss.config.js:rw
+      # node_modules tidak di-mount supaya pakai dari container
+      - /app/node_modules
+    depends_on:
+      - backend
+    restart: unless-stopped
+    networks:
+      - ebs-net
+
+networks:
+  ebs-net:
+    driver: bridge

@@ -1,0 +1,56 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Docker: Up (start all)",
+      "type": "shell",
+      "command": "docker compose up -d",
+      "problemMatcher": [],
+      "group": { "kind": "build", "isDefault": true },
+      "presentation": { "reveal": "always", "panel": "shared" }
+    },
+    {
+      "label": "Docker: Down (stop all)",
+      "type": "shell",
+      "command": "docker compose down",
+      "problemMatcher": []
+    },
+    {
+      "label": "Docker: Logs (backend)",
+      "type": "shell",
+      "command": "docker compose logs -f backend",
+      "problemMatcher": []
+    },
+    {
+      "label": "Docker: Logs (frontend)",
+      "type": "shell",
+      "command": "docker compose logs -f frontend",
+      "problemMatcher": []
+    },
+    {
+      "label": "Docker: Rebuild",
+      "type": "shell",
+      "command": "docker compose build --no-cache && docker compose up -d",
+      "problemMatcher": []
+    },
+    {
+      "label": "Generate Master Key",
+      "type": "shell",
+      "command": "docker compose run --rm backend python -c \"from cryptography.fernet import Fernet; print('MASTER_KEY=' + Fernet.generate_key().decode())\"",
+      "problemMatcher": [],
+      "presentation": { "reveal": "always", "panel": "shared", "echo": true }
+    },
+    {
+      "label": "Open Frontend",
+      "type": "shell",
+      "command": "echo 'Open in browser: http://localhost:28201'",
+      "problemMatcher": []
+    },
+    {
+      "label": "Open Backend Docs (Swagger)",
+      "type": "shell",
+      "command": "echo 'Open in browser: http://localhost:28200/docs'",
+      "problemMatcher": []
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+name: Deploy to Production Server
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Deploy to server 172.21.2.209
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: 172.21.2.209
+          username: ${{ secrets.SERVER_USER }}
+          key: ${{ secrets.SERVER_SSH_KEY }}
+          work-dir: /opt/ebs-backup-dashboard
+          script: |
+            git pull origin main
+            docker compose pull
+            docker compose build --no-cache
+            docker compose up -d
+            docker compose ps
